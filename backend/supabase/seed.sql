@@ -7,7 +7,7 @@ language sql immutable as $$ select md5('ban-nha:' || label)::uuid $$;
 
 -- school, rooms, classes -------------------------------------------------------------------
 insert into app.schools (id, name, code, address, dorm_hotline, medical_hotline, meal_cancel_cutoff_hour)
-values (pg_temp.sid('school'), '[TÊN TRƯỜNG]', 'ptdtnt-mau', '[ĐỊA CHỈ TRƯỜNG]', '0212 3800 101', '0212 3800 115', 15);
+values (pg_temp.sid('school'), 'Trường PTDTNT THCS Đông Giang', 'ptdtnt-dong-giang-01', 'Xã Đông Giang, TP. Đà Nẵng', '0235 3800 101', '0235 3800 115', 15);
 
 insert into app.dorm_rooms (id, school_id, building, name, capacity)
 select pg_temp.sid('room:' || r), pg_temp.sid('school'), left(r, 1), r, 8

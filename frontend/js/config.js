@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Cấu hình trung tâm (Central Configuration)
+ * Home nest — Cấu hình trung tâm (Central Configuration)
  * ============================================================================
  * Đồng đội phụ trách Auth (Supabase) hoặc AI API chỉ cần điền thông
  * số tại tệp này (hoặc gán `window.BANNHA_ENV` trước khi nạp trang).
@@ -10,8 +10,8 @@
 
   const CONFIG = {
     appVersion: '1.0.0',
-    schoolId: 'ptdtnt-bac-ha-01',
-    schoolName: 'PTDTNT THPT Vùng Cao Bắc Hà',
+    schoolId: 'ptdtnt-dong-giang-01',
+    schoolName: 'Trường PTDTNT THCS Đông Giang',
     accountEmailDomain: env.ACCOUNT_EMAIL_DOMAIN || 'bannha.internal',
 
     /**
