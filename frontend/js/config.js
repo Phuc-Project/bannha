@@ -8,6 +8,22 @@
 (function initConfig(global) {
   const env = global.BANNHA_ENV || {};
 
+  const isLocal = ['localhost', '127.0.0.1'].includes(global.location.hostname);
+  const primaryBaseUrl = (
+    env.API_BASE_URL || (isLocal ? 'http://127.0.0.1:8010' : 'https://bannha-api.onrender.com')
+  ).replace(/\/$/, '');
+  const fallbackUrls = (
+    env.API_FALLBACK_URLS
+      ? String(env.API_FALLBACK_URLS)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : isLocal
+        ? []
+        : ['https://bannha-backend.vercel.app']
+  ).map((u) => u.replace(/\/$/, ''));
+  const apiUrls = [primaryBaseUrl, ...fallbackUrls].filter((u, i, a) => u && a.indexOf(u) === i);
+
   const CONFIG = {
     appVersion: '1.0.0',
     schoolId: 'ptdtnt-dong-giang-01',
@@ -32,12 +48,10 @@
      *   và kéo dữ liệu mới từ `/api/v1/sync/pull`.
      */
     api: {
-      // Chạy trên máy (Live Server) -> backend local; trên Vercel -> backend Render
-      baseUrl:
-        env.API_BASE_URL ||
-        (['localhost', '127.0.0.1'].includes(global.location.hostname)
-          ? 'http://127.0.0.1:8010'
-          : 'https://bannha-api.onrender.com'),
+      // Chạy trên máy (Live Server) -> backend local; trên Vercel -> Render chính, fallback Vercel
+      baseUrl: primaryBaseUrl,
+      fallbackUrls,
+      urls: apiUrls,
       timeoutMs: 10000,
     },
 
@@ -57,6 +71,57 @@
     },
   };
 
+  let primaryDownUntil = 0;
+
+  async function apiFetch(path, init = {}) {
+    const urls = CONFIG.api.urls || [];
+    if (!urls.length) {
+      throw new Error('Chưa cấu hình máy chủ API.');
+    }
+    const ordered =
+      urls.length > 1 && Date.now() < primaryDownUntil ? [...urls.slice(1), urls[0]] : urls;
+
+    let lastError = null;
+    let lastResponse = null;
+
+    for (let i = 0; i < ordered.length; i++) {
+      const base = ordered[i];
+      const controller = new AbortController();
+      const timeoutMs = Number(init.timeoutMs || CONFIG.api.timeoutMs || 10000);
+      const timer = global.setTimeout(() => controller.abort(), timeoutMs);
+      if (init.signal) {
+        if (init.signal.aborted) {
+          global.clearTimeout(timer);
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        init.signal.addEventListener('abort', () => controller.abort(), { once: true });
+      }
+
+      try {
+        const { timeoutMs: _t, signal: _s, ...fetchInit } = init;
+        const res = await fetch(`${base}${path}`, {
+          ...fetchInit,
+          signal: controller.signal,
+        });
+        if (res.status < 500) {
+          if (base === primaryBaseUrl) primaryDownUntil = 0;
+          return res;
+        }
+        lastResponse = res;
+        if (base === primaryBaseUrl) primaryDownUntil = Date.now() + 120000;
+      } catch (err) {
+        lastError = err;
+        if (base === primaryBaseUrl) primaryDownUntil = Date.now() + 120000;
+      } finally {
+        global.clearTimeout(timer);
+      }
+    }
+
+    if (lastResponse) return lastResponse;
+    throw lastError || new Error('Không thể kết nối tới máy chủ.');
+  }
+
   global.BanNha = global.BanNha || {};
   global.BanNha.CONFIG = CONFIG;
+  global.BanNha.apiFetch = apiFetch;
 })(window);

@@ -1,4 +1,4 @@
-# BẢN NHÀ — Ứng dụng hỗ trợ học sinh dân tộc nội trú
+# Home nest — Ứng dụng số hỗ trợ quản lý, chăm sóc và kết nối học sinh dân tộc nội trú với gia đình và nhà trường
 
 > *"Xa bản, vẫn có nhà. Một ứng dụng – mọi việc của đời sống nội trú."*
 

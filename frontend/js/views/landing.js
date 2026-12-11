@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Trang giới thiệu ứng dụng hỗ trợ học sinh dân tộc nội trú
+ * Home nest — Trang giới thiệu ứng dụng hỗ trợ học sinh dân tộc nội trú
  */
 (function initLanding(global) {
   const { esc } = global.BanNha.utils;
@@ -123,7 +123,7 @@
     return `
       <div class="preview-frame" aria-hidden="true">
         <div class="preview-top">
-          <span>BẢN NHÀ · Học sinh</span>
+          <span>Home nest · Học sinh</span>
           <span class="preview-status"><i></i>Đang trực tuyến</span>
         </div>
         <div class="preview-body">
@@ -163,7 +163,7 @@
             <button type="button" class="landing-brand" data-action="scroll-to" data-target="top">
               <span class="brand-mark">${brandLogo(38)}</span>
               <span>
-                <strong>BẢN NHÀ</strong>
+                <strong>Home nest</strong>
                 <small>Đồng hành học sinh dân tộc nội trú</small>
               </span>
             </button>
@@ -322,7 +322,7 @@
 
         <footer class="app-footer">
           <div class="footer-inner">
-            <span><strong>BẢN NHÀ</strong> — ${esc(CONFIG.schoolName)}</span>
+            <span><strong>Home nest</strong> — ${esc(CONFIG.schoolName)}</span>
             <span>Ứng dụng hỗ trợ học sinh dân tộc nội trú.</span>
           </div>
         </footer>

@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#14533C" />
     <meta
       name="description"
-      content="BẢN NHÀ — Ứng dụng hỗ trợ học sinh dân tộc nội trú. Xa bản, vẫn có nhà."
+      content="Ứng dụng số Home nest hỗ trợ quản lý, chăm sóc và kết nối học sinh dân tộc nội trú với gia đình và nhà trường."
     />
     <script>
       if (window.location.protocol !== 'file:') {
@@ -18,18 +18,19 @@
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./pwa-192x192.png" />
+    <link rel="apple-touch-icon" href="./logo-192.png" />
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/components.css" />
     <link rel="stylesheet" href="./styles/motion.css" />
     <link rel="stylesheet" href="./styles/landing.css" />
-    <title>BẢN NHÀ — Ứng dụng hỗ trợ học sinh dân tộc nội trú</title>
+    <title>Home nest — Ứng dụng số hỗ trợ quản lý, chăm sóc và kết nối học sinh dân tộc nội trú với gia đình và nhà trường</title>
   </head>
   <body>
     <div id="app" class="app-boot">
       <div class="boot-box">
-        <p class="boot-title">BẢN NHÀ</p>
+        <img src="./favicon.svg" alt="Logo Home nest" width="56" height="56" style="border-radius:14px;margin-bottom:0.75rem" />
+        <p class="boot-title">Home nest</p>
         <p class="boot-sub">Đang tải ứng dụng…</p>
       </div>
     </div>
@@ -41,6 +42,7 @@
     <script defer src="./js/core/seed.js"></script>
     <script defer src="./js/services/auth-adapter.js"></script>
     <script defer src="./js/services/ai-tutor-api.js"></script>
+    <script defer src="./js/services/grade-ocr.js"></script>
     <script defer src="./js/services/server-sync.js"></script>
     <script defer src="./js/core/store.js"></script>
     <script defer src="./js/views/icons.js"></script>
@@ -48,6 +50,7 @@
     <script defer src="./js/views/shell.js"></script>
     <script defer src="./js/views/auth-views.js"></script>
     <script defer src="./js/views/dashboards.js"></script>
+    <script defer src="./js/views/account-view.js"></script>
     <script defer src="./js/views/modules-life.js"></script>
     <script defer src="./js/views/modules-study-health.js"></script>
     <script defer src="./js/views/modules-community-admin.js"></script>

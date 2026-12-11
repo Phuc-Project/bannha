@@ -102,12 +102,15 @@ class QuickHistoryTurn(BaseModel):
 
 
 class QuickAskIn(BaseModel):
+    grade_level: Annotated[str | None, Field(max_length=20)] = None
     subject: Annotated[str, Field(min_length=2, max_length=60)]
     topic: Annotated[str | None, Field(max_length=120)] = None
     action: TutorAction = "ask"
     question: Annotated[str, Field(min_length=1, max_length=4000)]
     attempt_count: Annotated[int, Field(ge=0, le=50)] = 0
     history: Annotated[list[QuickHistoryTurn], Field(max_length=10)] = Field(default_factory=list)
+    attachment_base64: Annotated[str | None, Field(max_length=7_000_000)] = None
+    attachment_mime: Annotated[str | None, Field(max_length=60)] = None
 
 
 class QuickAskOut(BaseModel):

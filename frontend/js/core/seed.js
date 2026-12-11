@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Trạng thái khởi tạo rỗng (không còn dữ liệu mẫu / chế độ dùng thử)
+ * Home nest — Trạng thái khởi tạo rỗng (không còn dữ liệu mẫu / chế độ dùng thử)
  * - Mọi dữ liệu nghiệp vụ được kéo từ máy chủ sau khi đăng nhập (`serverSync.pull`).
  * - Mọi thông tin người dùng chỉ lưu 1 lần tại `profiles`; các bảng khác tham chiếu khóa ngoại.
  */
@@ -31,6 +31,8 @@
         csvPreview: null,
         activePracticeQuiz: null,
         lastScannedName: '',
+        ocrPreview: null,
+        ocrStatus: '',
       },
       server: { cursors: {}, classes: {}, rooms: {} },
 
@@ -45,15 +47,17 @@
       announcements: [],
       lessonTopics: [],
       tutorState: {
-        subject: 'Toán',
+        gradeLevel: '',
+        subject: '',
         topicId: null,
         usedToday: 0,
         attemptCount: 0,
+        pendingAttachment: null,
         messages: [
           {
             id: 'tm-welcome',
             sender: 'tutor',
-            text: 'Chào em! Tối nay tự học phần nào chưa rõ, em cứ chép đề bài hoặc viết bước em đang nghĩ ra nhé. Thầy/cô AI sẽ gợi mở từng bước để em tự tìm ra đáp số.',
+            text: 'Chào em! Trước khi gửi bài tập, em chọn khối lớp và môn học cần trợ giúp để thầy cô hướng dẫn đúng chương trình nhé.',
             mode: 'welcome',
           },
         ],

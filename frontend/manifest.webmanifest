@@ -1,7 +1,7 @@
 {
-  "name": "BẢN NHÀ — Nội trú vùng cao",
-  "short_name": "BẢN NHÀ",
-  "description": "Xa bản, vẫn có nhà. Một ứng dụng – mọi việc của đời sống nội trú.",
+  "name": "Home nest — Ứng dụng số hỗ trợ học sinh dân tộc nội trú",
+  "short_name": "Home nest",
+  "description": "Ứng dụng số hỗ trợ quản lý, chăm sóc và kết nối học sinh dân tộc nội trú với gia đình và nhà trường.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F4F7F5",
@@ -9,13 +9,19 @@
   "lang": "vi",
   "icons": [
     {
-      "src": "/pwa-192x192.png",
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/pwa-512x512.png",
+      "src": "/logo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

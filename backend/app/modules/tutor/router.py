@@ -1,5 +1,6 @@
 """REST endpoints for Socratic Gemini AI tutor sessions and messages."""
 
+import base64
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -52,6 +53,20 @@ async def quick_ask_tutor(
     if detect_distress(body.question):
         ai_out = TutorReply(reply=DISTRESS_REPLY, step="care", topic_tag=None, distress=True)
     else:
+        attachment_data: tuple[bytes, str] | None = None
+        if body.attachment_base64 and body.attachment_mime:
+            allowed_mimes = {"application/pdf", "image/png", "image/jpeg", "image/webp"}
+            if body.attachment_mime not in allowed_mimes:
+                raise AppError("UNSUPPORTED_FILE", "Chỉ hỗ trợ ảnh PNG/JPG/WEBP hoặc tệp PDF.", 415)
+            try:
+                raw_file = base64.b64decode(body.attachment_base64, validate=True)
+            except ValueError as exc:
+                raise AppError("INVALID_FILE", "Tệp bài tập gửi lên không hợp lệ.", 400) from exc
+            if len(raw_file) > 5_000_000:
+                raise AppError("FILE_TOO_LARGE", "Tệp bài tập tối đa 5 MB.", 413)
+            if raw_file:
+                attachment_data = (raw_file, body.attachment_mime)
+
         turns: list[tuple[str, str]] = [(str(t.role), t.content) for t in body.history]
         ai_out = await ask_tutor(
             http,
@@ -61,6 +76,8 @@ async def quick_ask_tutor(
             action=body.action,
             history=turns,
             user_text=body.question,
+            image=attachment_data,
+            grade_level=body.grade_level,
         )
         if ai_out.distress:
             ai_out = TutorReply(reply=DISTRESS_REPLY, step="care", topic_tag=None, distress=True)

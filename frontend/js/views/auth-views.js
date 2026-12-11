@@ -1,10 +1,10 @@
 /**
- * BẢN NHÀ — Màn hình Đăng nhập, Đăng ký, Đổi mật khẩu lần đầu & Chọn vai trò
+ * Home nest — Màn hình Đăng nhập, Đăng ký, Đổi mật khẩu lần đầu & Chọn vai trò
  */
 (function initAuthViews(global) {
   const { esc } = global.BanNha.utils;
   const { ROLE_LABELS } = global.BanNha.domain;
-  const { icon } = global.BanNha.icons;
+  const { icon, brandLogo } = global.BanNha.icons;
   const { CONFIG } = global.BanNha;
 
   function renderAuthTopbar() {
@@ -12,9 +12,9 @@
       <header class="auth-topbar">
         <div class="auth-topbar-inner">
           <button type="button" class="landing-brand" data-nav="/">
-            <span class="brand-mark">${icon('home', 18)}</span>
+            <span class="brand-mark">${brandLogo(38)}</span>
             <span>
-              <strong>BẢN NHÀ</strong>
+              <strong>Home nest</strong>
               <small>${esc(CONFIG.schoolName)}</small>
             </span>
           </button>
@@ -109,7 +109,7 @@
 
               <div class="card-sunken">
                 <p class="text-muted">
-                  Chưa có tài khoản? Học sinh và phụ huynh tự đăng ký trong 1 phút. Thầy cô và nhân viên dùng tài khoản nhà trường cấp.
+                  Chưa có tài khoản? Học sinh, phụ huynh, giáo viên và cán bộ quản sinh có thể tự đăng ký nhanh trong 1 phút.
                 </p>
                 <button type="button" class="btn btn-secondary btn-block" data-nav="/dang-ky">Đăng ký tài khoản mới</button>
               </div>
@@ -120,7 +120,8 @@
   }
 
   function renderRegisterView(errorMsg = '', draft = {}) {
-    const role = draft.role === 'parent' ? 'parent' : 'student';
+    const allowedRoles = ['student', 'parent', 'teacher', 'dorm_staff'];
+    const role = allowedRoles.includes(draft.role) ? draft.role : 'student';
     return `
       <div class="auth-stage">
         ${renderAuthTopbar()}
@@ -128,7 +129,7 @@
           <section class="auth-panel auth-panel-single" aria-label="Biểu mẫu đăng ký">
             <div class="stack-sm">
               <h1>Đăng ký tài khoản</h1>
-              <p class="text-muted">Dành cho học sinh và phụ huynh. Tài khoản thầy cô và nhân viên do nhà trường cấp.</p>
+              <p class="text-muted">Chọn đúng vai trò (Học sinh, Phụ huynh, Giáo viên hoặc Cán bộ Quản sinh) để sử dụng đầy đủ chức năng.</p>
             </div>
 
             ${errorMsg ? `<div class="alert alert-danger" role="alert">${esc(errorMsg)}</div>` : ''}
@@ -137,8 +138,10 @@
               <div class="field">
                 <label for="rg-role">Bạn là</label>
                 <select id="rg-role" name="role" class="select">
-                  <option value="student" ${role === 'student' ? 'selected' : ''}>Học sinh</option>
-                  <option value="parent" ${role === 'parent' ? 'selected' : ''}>Phụ huynh</option>
+                  <option value="student" ${role === 'student' ? 'selected' : ''}>Học sinh nội trú</option>
+                  <option value="parent" ${role === 'parent' ? 'selected' : ''}>Phụ huynh ở bản</option>
+                  <option value="teacher" ${role === 'teacher' ? 'selected' : ''}>Giáo viên chủ nhiệm / bộ môn</option>
+                  <option value="dorm_staff" ${role === 'dorm_staff' ? 'selected' : ''}>Cán bộ Quản sinh</option>
                 </select>
               </div>
               <div class="field">

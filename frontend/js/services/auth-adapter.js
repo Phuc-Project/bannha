@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Module Xác thực trực tuyến (Supabase GoTrue REST + Tự làm mới phiên)
+ * Home nest — Module Xác thực trực tuyến (Supabase GoTrue REST + Tự làm mới phiên)
  */
 (function initAuthAdapter(global) {
   const { CONFIG } = global.BanNha;
@@ -73,9 +73,7 @@
     async changePassword(accessToken, currentPassword, newPassword) {
       if (CONFIG.api.baseUrl && accessToken) {
         try {
-          const res = await fetch(
-            `${CONFIG.api.baseUrl.replace(/\/$/, '')}/api/v1/auth/change-password`,
-            {
+          const res = await global.BanNha.apiFetch('/api/v1/auth/change-password', {
               method: 'POST',
               headers: {
                 Authorization: `Bearer ${accessToken}`,
@@ -119,7 +117,7 @@
     /** Tự đăng ký tài khoản học sinh / phụ huynh qua backend (POST /api/v1/auth/register). */
     async register(form) {
       try {
-        const res = await fetch(`${CONFIG.api.baseUrl.replace(/\/$/, '')}/api/v1/auth/register`, {
+        const res = await global.BanNha.apiFetch('/api/v1/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

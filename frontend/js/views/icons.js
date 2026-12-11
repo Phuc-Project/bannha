@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Bộ biểu tượng SVG nét đều 1.75px
+ * Home nest — Bộ biểu tượng SVG nét đều 1.75px & Biểu trưng thương hiệu (Brand Logo)
  */
 (function initIcons(global) {
   const PATHS = {
@@ -40,6 +40,38 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
 
+  let logoSeq = 0;
+  function brandLogo(size = 36) {
+    logoSeq += 1;
+    const bgId = `bn-bg-${logoSeq}`;
+    const goldId = `bn-gold-${logoSeq}`;
+    const clipId = `bn-clip-${logoSeq}`;
+    return `
+      <svg class="brand-logo-svg" width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="${bgId}" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1A6B4D"/>
+            <stop offset="100%" stop-color="#0E3B2B"/>
+          </linearGradient>
+          <linearGradient id="${goldId}" x1="27" y1="28" x2="37" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FAD96B"/>
+            <stop offset="100%" stop-color="#E5A924"/>
+          </linearGradient>
+          <clipPath id="${clipId}">
+            <rect width="64" height="64" rx="16"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#${clipId})">
+          <rect width="64" height="64" rx="16" fill="url(#${bgId})"/>
+          <path d="M-2 52 L17 34 L30 45 L46 29 L66 47 L66 66 L-2 66 Z" fill="#09291E" fill-opacity="0.42"/>
+          <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+          <path d="M12.5 30.5 L32 14.5 L51.5 30.5" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 31.5 V44.5 Q25.8 43.2 32 48.2 Q38.2 43.2 45 44.5 V31.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="27.2" y="29" width="9.6" height="9.6" rx="2.2" transform="rotate(45 32 33.8)" fill="url(#${goldId})"/>
+        </g>
+      </svg>`;
+  }
+
   global.BanNha = global.BanNha || {};
-  global.BanNha.icons = { icon };
+  global.BanNha.icons = { icon, brandLogo };
 })(window);

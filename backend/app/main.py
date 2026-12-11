@@ -92,7 +92,7 @@ def create_app(settings: Settings | None = None, verifier: JwtVerifier | None = 
         await app.state.engine.dispose()
 
     app = FastAPI(
-        title="BẢN NHÀ API",
+        title="Home nest API",
         version="0.1.0",
         lifespan=lifespan,
         # Interactive docs only outside production.

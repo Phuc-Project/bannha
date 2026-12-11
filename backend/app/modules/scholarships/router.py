@@ -9,9 +9,10 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
-from app.common.deps import UserConn, require_roles
+from app.common.deps import Engine, UserConn, require_roles
 from app.common.schemas import ApiResponse, ok
 from app.common.users import CurrentUser
+from app.core.db import service_transaction
 from app.core.errors import AppError
 from app.modules.scholarships.career import score_riasec
 
@@ -82,31 +83,32 @@ class CareerResultsOut(BaseModel):
 @router.post("/scholarships")
 async def create_scholarship(
     body: ScholarshipIn,
-    user: Annotated[CurrentUser, Depends(require_roles("admin"))],
-    conn: UserConn,
+    user: Annotated[CurrentUser, Depends(require_roles("admin", "teacher"))],
+    engine: Engine,
 ) -> ApiResponse[IdOut]:
     sid = uuid4()
-    await conn.execute(
-        text("""
-            insert into app.scholarships
-                (id, school_id, title, provider, amount_text, eligibility,
-                 for_ethnic_minority, grades, deadline, apply_link, created_by)
-            values (:id, :s, :t, :p, :amt, :el, :eth, :gr, :dl, :lnk, :u)
-        """),
-        {
-            "id": sid,
-            "s": user.school_id,
-            "t": body.title,
-            "p": body.provider,
-            "amt": body.amount_text,
-            "el": body.eligibility,
-            "eth": body.for_ethnic_minority,
-            "gr": body.grades,
-            "dl": body.deadline,
-            "lnk": body.apply_link,
-            "u": user.id,
-        },
-    )
+    async with service_transaction(engine) as sconn:
+        await sconn.execute(
+            text("""
+                insert into app.scholarships
+                    (id, school_id, title, provider, amount_text, eligibility,
+                     for_ethnic_minority, grades, deadline, apply_link, created_by)
+                values (:id, :s, :t, :p, :amt, :el, :eth, :gr, :dl, :lnk, :u)
+            """),
+            {
+                "id": sid,
+                "s": user.school_id,
+                "t": body.title,
+                "p": body.provider,
+                "amt": body.amount_text,
+                "el": body.eligibility,
+                "eth": body.for_ethnic_minority,
+                "gr": body.grades,
+                "dl": body.deadline,
+                "lnk": body.apply_link,
+                "u": user.id,
+            },
+        )
     return ok(IdOut(id=sid))
 
 
@@ -114,8 +116,8 @@ async def create_scholarship(
 async def update_scholarship(
     scholarship_id: UUID,
     body: ScholarshipPatchIn,
-    user: Annotated[CurrentUser, Depends(require_roles("admin"))],
-    conn: UserConn,
+    user: Annotated[CurrentUser, Depends(require_roles("admin", "teacher"))],
+    engine: Engine,
 ) -> ApiResponse[IdOut]:
     updates = body.model_dump(exclude_unset=True)
     if not updates:
@@ -132,13 +134,14 @@ async def update_scholarship(
         "apply_link",
     }
     sets = ", ".join(f"{col} = :{col}" for col in updates if col in allowed_cols)
-    res = await conn.execute(
-        text(
-            f"update app.scholarships set {sets} "  # noqa: S608
-            "where id = :_id and school_id = :_s and deleted_at is null"
-        ),
-        {**updates, "_id": scholarship_id, "_s": user.school_id},
-    )
+    async with service_transaction(engine) as sconn:
+        res = await sconn.execute(
+            text(
+                f"update app.scholarships set {sets} "  # noqa: S608
+                "where id = :_id and school_id = :_s and deleted_at is null"
+            ),
+            {**updates, "_id": scholarship_id, "_s": user.school_id},
+        )
     if res.rowcount == 0:
         raise AppError("NOT_FOUND", "Không tìm thấy học bổng này.", 404)
     return ok(IdOut(id=scholarship_id))
@@ -147,16 +150,17 @@ async def update_scholarship(
 @router.delete("/scholarships/{scholarship_id}")
 async def delete_scholarship(
     scholarship_id: UUID,
-    user: Annotated[CurrentUser, Depends(require_roles("admin"))],
-    conn: UserConn,
+    user: Annotated[CurrentUser, Depends(require_roles("admin", "teacher"))],
+    engine: Engine,
 ) -> ApiResponse[IdOut]:
-    res = await conn.execute(
-        text("""
-            update app.scholarships set deleted_at = now()
-            where id = :id and school_id = :s and deleted_at is null
-        """),
-        {"id": scholarship_id, "s": user.school_id},
-    )
+    async with service_transaction(engine) as sconn:
+        res = await sconn.execute(
+            text("""
+                update app.scholarships set deleted_at = now()
+                where id = :id and school_id = :s and deleted_at is null
+            """),
+            {"id": scholarship_id, "s": user.school_id},
+        )
     if res.rowcount == 0:
         raise AppError("NOT_FOUND", "Không tìm thấy học bổng này.", 404)
     return ok(IdOut(id=scholarship_id))

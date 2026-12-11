@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Tiện ích thuần khiết (HTML Escape, Thời gian VN, Ký & Vẽ QR SVG)
+ * Home nest — Tiện ích thuần khiết (HTML Escape, Thời gian VN, Ký & Vẽ QR SVG)
  */
 (function initUtils(global) {
   const ESC_MAP = {
@@ -57,7 +57,7 @@
       .trim()
       .split('.');
     if (parts.length !== 5 || parts[0] !== 'BN1') {
-      return { ok: false, reason: 'Mã QR không đúng định dạng thẻ học sinh BẢN NHÀ.' };
+      return { ok: false, reason: 'Mã QR không đúng định dạng thẻ học sinh Home nest.' };
     }
     const [, schoolId, studentCode, verPart] = parts;
     if (schoolId !== expectedSchoolId) {

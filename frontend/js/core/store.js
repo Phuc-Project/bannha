@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Kho dữ liệu Local-First chuẩn hóa + IndexedDB + Hàng đợi Outbox
+ * Home nest — Kho dữ liệu Local-First chuẩn hóa + IndexedDB + Hàng đợi Outbox
  * ============================================================================
  * - Mọi thao tác đọc/ghi đi qua một Store duy nhất (`BanNha.store`), không chồng chéo.
  * - Khi duyệt/hủy đơn xin về bản (`leaveRequests`), Store tự động tính lại `mealCuts`
@@ -48,6 +48,9 @@
       });
       if (saved && saved.schemaVersion === 5 && saved.session?.accessToken) {
         state = saved;
+        // Luôn cập nhật lại trạng thái mạng thực tế lúc mở lại ứng dụng
+        state.online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+        if (!Array.isArray(state.outbox)) state.outbox = [];
       }
     } catch {
       // Giữ state mặc định nếu trình duyệt khóa IndexedDB
@@ -110,38 +113,69 @@
       payload,
       client_at: new Date().toISOString(),
     });
+    void persistToIdb();
     if (state.online) {
       void flushOutbox();
+    } else {
+      notifyListeners();
     }
   }
 
   let flushing = false;
   let lastSyncError = '';
+  let lastSyncedAt = null;
+  let autoSyncTimer = null;
+  const syncCompleteListeners = new Set();
+
+  function onSyncComplete(fn) {
+    syncCompleteListeners.add(fn);
+  }
+
+  function getSyncStatus() {
+    return {
+      flushing,
+      online: Boolean(state.online),
+      pendingCount: state.outbox.length,
+      lastSyncedAt,
+      lastSyncError,
+    };
+  }
 
   async function flushOutbox(isRetry = false) {
-    if (!state.online || flushing) return;
+    if (!state.online || flushing) {
+      return { syncedCount: 0, remainingCount: state.outbox.length, error: lastSyncError };
+    }
     const serverSync = global.BanNha.serverSync;
     if (!serverSync?.isEnabled(state.session)) {
-      return; // chưa đăng nhập: không có gì để gửi
+      return { syncedCount: 0, remainingCount: state.outbox.length, error: '' };
     }
     flushing = true;
+    notifyListeners();
     let retryAfterRefresh = false;
     let expired = false;
+    let syncedCount = 0;
+    const beforeCount = state.outbox.length;
     try {
       if (state.outbox.length > 0) {
         const { done, rejected } = await serverSync.push(state);
         const doneSet = new Set(done);
         state.outbox = state.outbox.filter((op) => !doneSet.has(op.op_id));
+        syncedCount = Math.max(0, beforeCount - state.outbox.length);
         lastSyncError = rejected[0]?.error?.message || '';
       }
       await serverSync.pull(getState, mutate);
+      lastSyncedAt = new Date().toISOString();
+      if (!lastSyncError) lastSyncError = '';
     } catch (error) {
       if (error?.status === 401) {
         const refreshed = isRetry ? false : await refreshSession();
         retryAfterRefresh = refreshed === true;
         expired = refreshed === false; // null = mất mạng khi làm mới -> giữ phiên, thử lại sau
       }
-      // Mất sóng / máy chủ lỗi: giữ Outbox, lần sau gửi lại
+      // Nếu mất mạng thực sự trong lúc gửi -> giữ nguyên toàn bộ Outbox để gửi lại khi có sóng
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        state.online = false;
+      }
       lastSyncError = error?.message || 'Không kết nối được máy chủ.';
     } finally {
       flushing = false;
@@ -149,14 +183,46 @@
     if (expired) {
       await logoutAndWipe();
       for (const fn of expiredListeners) fn();
-      return;
+      return { syncedCount: 0, remainingCount: 0, error: 'expired' };
     }
     if (retryAfterRefresh) {
-      await flushOutbox(true);
-      return;
+      return flushOutbox(true);
     }
     void persistToIdb();
     notifyListeners();
+    if (syncedCount > 0) {
+      for (const fn of syncCompleteListeners) {
+        fn({ syncedCount, remainingCount: state.outbox.length });
+      }
+    }
+    return { syncedCount, remainingCount: state.outbox.length, error: lastSyncError };
+  }
+
+  function startAutoSyncLoop() {
+    if (autoSyncTimer) return;
+    // Tự động kiểm tra và gửi lại hàng đợi mỗi 20 giây khi có sóng mà vẫn còn thao tác chờ
+    autoSyncTimer = global.setInterval(() => {
+      const liveOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+      if (liveOnline !== state.online) {
+        state.online = liveOnline;
+        notifyListeners();
+      }
+      if (state.online && state.session?.accessToken && state.outbox.length > 0 && !flushing) {
+        void flushOutbox();
+      }
+    }, 20000);
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const liveOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+          state.online = liveOnline;
+          if (liveOnline && state.session?.accessToken && state.outbox.length > 0) {
+            void flushOutbox();
+          }
+        }
+      });
+    }
   }
 
   const expiredListeners = new Set();
@@ -273,6 +339,9 @@
     getDonationSuggestions,
     enqueueOp,
     flushOutbox,
+    getSyncStatus,
+    onSyncComplete,
+    startAutoSyncLoop,
     getLastSyncError,
     onSessionExpired,
     syncLeaveMealCuts,

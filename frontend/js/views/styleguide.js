@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Trang kiểm định Hệ thống thiết kế & Trạng thái ghép nối (/dev/ui)
+ * Home nest — Trang kiểm định Hệ thống thiết kế & Trạng thái ghép nối (/dev/ui)
  */
 (function initStyleguide(global) {
   const { esc } = global.BanNha.utils;
@@ -72,7 +72,7 @@
           <div class="stack-lg">
             <div class="page-head reveal-up">
               <div class="stack-sm">
-                <h1>Hệ thống thiết kế BẢN NHÀ (/dev/ui)</h1>
+                <h1>Hệ thống thiết kế Home nest (/dev/ui)</h1>
                 <p class="text-muted">
                   Thuần HTML5 + CSS3 + JavaScript · Chuẩn tương phản WCAG AA · Nhịp chuyển động GPU Hallmark & Impeccable
                 </p>

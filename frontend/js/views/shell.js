@@ -1,15 +1,16 @@
 /**
- * BẢN NHÀ — Khung ứng dụng thống nhất (Sidebar desktop, Topbar, BottomNav di động)
+ * Home nest — Khung ứng dụng cố định (Sidebar desktop, Topbar gọn, BottomNav di động)
  */
 (function initShell(global) {
   const { esc } = global.BanNha.utils;
   const { ROLE_LABELS } = global.BanNha.domain;
-  const { icon } = global.BanNha.icons;
+  const { icon, brandLogo } = global.BanNha.icons;
   const { CONFIG } = global.BanNha;
 
   const ROUTE_TITLES = {
     '/': 'Trang chủ',
-    '/dorm': 'Ký túc xá số',
+    '/account': 'Hồ sơ cá nhân & Ký túc xá',
+    '/dorm': 'Quản lý Ký túc xá',
     '/kitchen': 'Bếp ăn minh bạch',
     '/contact': 'Sổ liên lạc Bản – Trường',
     '/tutor': 'Gia sư buổi tối',
@@ -34,14 +35,14 @@
         return [
           { path: '/', label: 'Hôm nay', icon: 'home' },
           { path: '/contact', label: 'Sổ liên lạc', icon: 'contact' },
-          { path: '/dorm', label: 'Xin phép', icon: 'dorm' },
+          { path: '/account', label: 'Hồ sơ & KTX', icon: 'dorm' },
           { path: '/kitchen', label: 'Thực đơn', icon: 'kitchen' },
           { path: '/health', label: 'Y tế', icon: 'health' },
         ];
       case 'dorm_staff':
         return [
           { path: '/', label: 'Tổng quan', icon: 'home' },
-          { path: '/dorm', label: 'Ký túc xá', icon: 'dorm' },
+          { path: '/dorm', label: 'Quản lý KTX', icon: 'dorm' },
           { path: '/kitchen', label: 'Suất ăn', icon: 'kitchen' },
           { path: '/donations', label: 'Đồ cũ', icon: 'donations' },
           { path: '/health', label: 'Y tế & SOS', icon: 'health' },
@@ -49,16 +50,17 @@
       case 'teacher':
         return [
           { path: '/', label: 'Tổng quan', icon: 'home' },
-          { path: '/contact', label: 'Sổ liên lạc', icon: 'contact' },
-          { path: '/dorm', label: 'Xin phép', icon: 'dorm' },
-          { path: '/tutor', label: 'Bài tuần này', icon: 'tutor' },
+          { path: '/contact', label: 'Sổ liên lạc & Điểm', icon: 'contact' },
+          { path: '/scholarships', label: 'Học bổng trường', icon: 'scholarships' },
+          { path: '/dorm', label: 'Quản lý KTX', icon: 'dorm' },
+          { path: '/tutor', label: 'Gia sư & Bài học', icon: 'tutor' },
           { path: '/culture', label: 'Kho văn hóa', icon: 'culture' },
         ];
       case 'medical_staff':
         return [
           { path: '/', label: 'Tổng quan', icon: 'home' },
           { path: '/health', label: 'Y tế & SOS', icon: 'health' },
-          { path: '/dorm', label: 'Ký túc xá', icon: 'dorm' },
+          { path: '/dorm', label: 'Quản lý KTX', icon: 'dorm' },
           { path: '/contact', label: 'Liên lạc PH', icon: 'contact' },
         ];
       case 'kitchen_staff':
@@ -71,14 +73,14 @@
         return [
           { path: '/', label: 'Tổng quan', icon: 'home' },
           { path: '/admin', label: 'Tài khoản & QR', icon: 'admin' },
-          { path: '/dorm', label: 'Ký túc xá', icon: 'dorm' },
+          { path: '/dorm', label: 'Quản lý KTX', icon: 'dorm' },
           { path: '/kitchen', label: 'Bếp ăn', icon: 'kitchen' },
           { path: '/scholarships', label: 'Học bổng', icon: 'scholarships' },
         ];
       default:
         return [
           { path: '/', label: 'Hôm nay', icon: 'home' },
-          { path: '/dorm', label: 'Ký túc xá', icon: 'dorm' },
+          { path: '/account', label: 'Hồ sơ & KTX', icon: 'dorm' },
           { path: '/kitchen', label: 'Bếp ăn', icon: 'kitchen' },
           { path: '/tutor', label: 'Gia sư', icon: 'tutor' },
           { path: '/health', label: 'Y tế', icon: 'health' },
@@ -93,7 +95,7 @@
           title: 'Sinh hoạt hằng ngày',
           items: [
             { path: '/', label: 'Hôm nay của em', icon: 'home' },
-            { path: '/dorm', label: 'Ký túc xá số', icon: 'dorm' },
+            { path: '/account', label: 'Hồ sơ & Ký túc xá', icon: 'dorm' },
             { path: '/kitchen', label: 'Bếp ăn minh bạch', icon: 'kitchen' },
             { path: '/health', label: 'Y tế & Khẩn cấp SOS', icon: 'health' },
           ],
@@ -119,14 +121,45 @@
   }
 
   function renderSyncBadge(state) {
-    const pending = state.outbox.length;
+    const status = global.BanNha.store.getSyncStatus();
+    const pending = status.pendingCount;
+    const timeLabel = status.lastSyncedAt
+      ? new Date(status.lastSyncedAt).toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : '';
+
     if (!state.online) {
-      return `<span class="sync-badge" data-state="offline"><span class="sync-dot"></span><span>Ngoại tuyến${pending > 0 ? ` (${pending} chờ gửi)` : ''}</span></span>`;
+      return `<button type="button" class="sync-badge" data-state="offline" data-action="sync-now" title="Đang mất mạng — thao tác được lưu an toàn trên máy và tự đồng bộ khi có sóng"><span class="sync-dot"></span><span>Ngoại tuyến${pending > 0 ? ` · ${pending} chờ gửi` : ''}</span></button>`;
+    }
+    if (status.flushing) {
+      return `<span class="sync-badge" data-state="pending"><span class="sync-dot"></span><span>Đang đồng bộ${pending > 0 ? ` (${pending})` : ''}…</span></span>`;
     }
     if (pending > 0) {
-      return `<span class="sync-badge" data-state="pending"><span class="sync-dot"></span><span>Đang đồng bộ (${pending})</span></span>`;
+      return `<button type="button" class="sync-badge" data-state="pending" data-action="sync-now" title="Bấm để đồng bộ ngay các thao tác đang chờ"><span class="sync-dot"></span><span>Chờ đồng bộ (${pending})</span></button>`;
     }
-    return `<span class="sync-badge" data-state="synced"><span class="sync-dot"></span><span>Trực tuyến</span></span>`;
+    return `<button type="button" class="sync-badge" data-state="synced" data-action="sync-now" title="${timeLabel ? `Đã đồng bộ lúc ${timeLabel} · Bấm để làm mới` : 'Đã kết nối · Bấm để đồng bộ dữ liệu mới nhất'}"><span class="sync-dot"></span><span>Đã đồng bộ</span></button>`;
+  }
+
+  function renderOfflineBanner(state) {
+    const status = global.BanNha.store.getSyncStatus();
+    const pending = status.pendingCount;
+    if (!state.online) {
+      return `
+        <div role="status" style="background:#fef3c7;border-bottom:1px solid #f59e0b;color:#78350f;padding:0.35rem 1.25rem;font-size:0.8rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-shrink:0">
+          <span><strong>Đang hoạt động ngoại tuyến:</strong> Mọi thao tác của bạn vẫn lưu an toàn trên thiết bị và sẽ <strong>tự động đồng bộ khi có sóng</strong>.</span>
+          <span class="chip chip-amber tabular" style="flex-shrink:0">${pending} thao tác chờ gửi</span>
+        </div>`;
+    }
+    if (pending > 0) {
+      return `
+        <div role="status" style="background:#e8f3ee;border-bottom:1px solid #86c5a7;color:#14533c;padding:0.35rem 1.25rem;font-size:0.8rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-shrink:0">
+          <span><strong>Đã có sóng trở lại:</strong> Đang có <strong>${pending}</strong> thao tác ngoại tuyến chờ đồng bộ lên máy chủ.</span>
+          <button type="button" class="btn btn-primary btn-sm" data-action="sync-now" style="padding:0.2rem 0.65rem;font-size:0.78rem">Đồng bộ ngay</button>
+        </div>`;
+    }
+    return '';
   }
 
   function wrapShell(state, currentRoute, innerHtml) {
@@ -134,34 +167,34 @@
     const role = state.session.activeRole || 'student';
     const bottomItems = navItemsForRole(role);
     const sideGroups = sidebarGroupsForRole(role);
-    const isLarge = state.session.textSize === 'large';
-    const pageTitle = ROUTE_TITLES[currentRoute] || 'BẢN NHÀ';
-
-    const userSub =
-      role === 'student' && user?.className
-        ? `Lớp ${user.className} · Phòng ${user.room || '—'}`
-        : ROLE_LABELS[role] || role;
+    const pageTitle = ROUTE_TITLES[currentRoute] || 'Home nest';
 
     return `
       <div class="app-shell">
         <div class="app-layout">
           <aside class="sidebar-nav" aria-label="Điều hướng chính">
-            <div class="stack-md">
+            <div class="stack-sm">
               <button type="button" class="sidebar-brand" data-nav="/">
-                <span class="brand-mark">${icon('home', 18)}</span>
+                <span class="brand-mark">${brandLogo(36)}</span>
                 <span>
-                  <span class="brand-name">BẢN NHÀ</span>
+                  <span class="brand-name">Home nest</span>
                   <span class="brand-school">${esc(CONFIG.schoolName)}</span>
                 </span>
               </button>
 
-              <div class="sidebar-user">
+              <button
+                type="button"
+                class="sidebar-user"
+                data-nav="/account"
+                ${currentRoute === '/account' ? 'aria-current="page"' : ''}
+                title="Mở trang Hồ sơ cá nhân & Ký túc xá"
+              >
                 <span class="user-avatar" aria-hidden="true">${esc(getInitials(user?.fullName))}</span>
                 <div class="sidebar-user-meta">
                   <strong>${esc(user ? user.fullName : '')}</strong>
-                  <span>${esc(userSub)}</span>
+                  <span>${esc(ROLE_LABELS[role] || role)} · Xem hồ sơ</span>
                 </div>
-              </div>
+              </button>
 
               ${sideGroups
                 .map(
@@ -172,7 +205,7 @@
                     .map(
                       (it) => `
                     <button type="button" class="sidebar-btn" data-nav="${it.path}" ${currentRoute === it.path ? 'aria-current="page"' : ''}>
-                      ${icon(it.icon, 18)}
+                      ${icon(it.icon, 17)}
                       <span>${esc(it.label)}</span>
                     </button>`,
                     )
@@ -186,13 +219,13 @@
               ${
                 user && user.roles.length > 1
                   ? `<button type="button" class="sidebar-btn" data-nav="/chon-vai-tro">
-                      ${icon('users', 18)}
+                      ${icon('users', 17)}
                       <span>Đổi vai trò làm việc</span>
                     </button>`
                   : ''
               }
               <button type="button" class="sidebar-btn" data-action="logout">
-                ${icon('login', 18)}
+                ${icon('login', 17)}
                 <span>Đăng xuất</span>
               </button>
             </div>
@@ -203,9 +236,9 @@
               <div class="topbar-inner">
                 <div class="topbar-left">
                   <button type="button" class="topbar-brand-mobile" data-nav="/">
-                    <span class="brand-mark">${icon('home', 17)}</span>
+                    <span class="brand-mark">${brandLogo(32)}</span>
                     <span>
-                      <span class="brand-name">BẢN NHÀ</span>
+                      <span class="brand-name">Home nest</span>
                       <span class="brand-school">${esc(pageTitle)}</span>
                     </span>
                   </button>
@@ -217,11 +250,10 @@
                   <button
                     type="button"
                     class="topbar-btn"
-                    data-action="toggle-text-size"
-                    aria-pressed="${isLarge}"
-                    title="Điều chỉnh cỡ chữ dễ đọc"
+                    data-nav="/account"
+                    ${currentRoute === '/account' ? 'style="background:var(--color-brand-50);border-color:var(--color-brand-600);color:var(--color-brand-900);font-weight:600"' : ''}
                   >
-                    ${isLarge ? 'A- Chữ vừa' : 'A+ Chữ lớn'}
+                    Hồ sơ
                   </button>
                   ${
                     user && user.roles.length > 1
@@ -233,16 +265,11 @@
               </div>
             </header>
 
+            ${renderOfflineBanner(state)}
+
             <main class="main-area" id="main-content">
               ${innerHtml}
             </main>
-
-            <footer class="app-footer no-print">
-              <div class="footer-inner">
-                <span><strong>BẢN NHÀ</strong> · ${esc(CONFIG.schoolName)}</span>
-                <span>Hệ thống hỗ trợ học sinh nội trú</span>
-              </div>
-            </footer>
           </div>
         </div>
 
@@ -251,7 +278,7 @@
             .map(
               (it) => `
             <button type="button" class="bottom-nav-btn" data-nav="${it.path}" ${currentRoute === it.path ? 'aria-current="page"' : ''}>
-              ${icon(it.icon, 19)}
+              ${icon(it.icon, 18)}
               <span>${esc(it.label)}</span>
             </button>`,
             )

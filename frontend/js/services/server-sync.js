@@ -1,5 +1,5 @@
 /**
- * BẢN NHÀ — Cầu nối Backend FastAPI + Supabase (chỉ bật khi đăng nhập bằng Supabase)
+ * Home nest — Cầu nối Backend FastAPI + Supabase (chỉ bật khi đăng nhập bằng Supabase)
  * ============================================================================
  * - `loadMe()`      : GET  /api/v1/me      -> hồ sơ thật của người dùng (vai trò, lớp, phòng, con).
  * - `pull()`        : POST /api/v1/sync/pull -> kéo dữ liệu mới theo con trỏ từng bảng, đổi sang
@@ -36,29 +36,22 @@
   }
 
   async function apiFetch(path, session, init = {}) {
-    const controller = new AbortController();
-    const timer = global.setTimeout(() => controller.abort(), CONFIG.api.timeoutMs);
-    try {
-      const res = await fetch(`${CONFIG.api.baseUrl.replace(/\/$/, '')}${path}`, {
-        ...init,
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.accessToken}`,
-          ...(session.activeRole ? { 'X-Active-Role': session.activeRole } : {}),
-          ...(init.headers || {}),
-        },
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || body.success === false) {
-        const error = new Error(body?.error?.message || `Máy chủ trả lỗi ${res.status}.`);
-        error.status = res.status;
-        throw error;
-      }
-      return body.data;
-    } finally {
-      global.clearTimeout(timer);
+    const res = await global.BanNha.apiFetch(path, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.accessToken}`,
+        ...(session.activeRole ? { 'X-Active-Role': session.activeRole } : {}),
+        ...(init.headers || {}),
+      },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.success === false) {
+      const error = new Error(body?.error?.message || `Máy chủ trả lỗi ${res.status}.`);
+      error.status = res.status;
+      throw error;
     }
+    return body.data;
   }
 
   // ---------------------------------------------------------------- hồ sơ (/me)
@@ -485,6 +478,63 @@
               },
             }
           : null;
+      case 'announcement.create':
+        return {
+          command: 'announcement.create',
+          payload: {
+            id: p.id,
+            title: String(p.title || '').slice(0, 200),
+            body: String(p.body || '').slice(0, 4000),
+          },
+        };
+      case 'grades.upsert_bulk':
+        return Array.isArray(p.entries) && p.entries.length
+          ? {
+              command: 'grades.upsert_bulk',
+              payload: { term: p.term || 'HK1', entries: p.entries },
+            }
+          : null;
+      case 'donation.create':
+        return {
+          command: 'donation.create',
+          payload: {
+            id: p.id,
+            category: p.category || 'winter_coat',
+            title: String(p.title || '').slice(0, 160),
+            size_or_grade: String(p.size_or_grade || '').slice(0, 40),
+          },
+        };
+      case 'item_request.create':
+        return {
+          command: 'item_request.create',
+          payload: {
+            id: p.id,
+            category: p.category || 'winter_coat',
+            size_or_grade: String(p.size_or_grade || '').slice(0, 40),
+            note: String(p.note || '').slice(0, 1000),
+            urgency: p.urgency || 'high',
+          },
+        };
+      case 'culture_post.create':
+        return {
+          command: 'culture_post.create',
+          payload: {
+            id: p.id,
+            ethnicity: String(p.ethnicity || 'Mông').slice(0, 40),
+            category: String(p.category || 'Lễ hội truyền thống').slice(0, 80),
+            title: String(p.title || '').slice(0, 200),
+            body: String(p.body || '').slice(0, 4000),
+          },
+        };
+      case 'culture_post.review':
+        return {
+          command: 'culture_post.review',
+          payload: { id: p.id, status: p.status || 'published' },
+        };
+      case 'scholarship.bookmark':
+        return { command: 'scholarship.bookmark', payload: { scholarship_id: p.scholarship_id } };
+      case 'scholarship.unbookmark':
+        return { command: 'scholarship.unbookmark', payload: { scholarship_id: p.scholarship_id } };
       default:
         return null; // dorm_checkin.record cần phiên điểm danh + mã QR ký số của máy chủ
     }
@@ -497,7 +547,13 @@
     const done = [];
     const ops = [];
     const rejected = [];
+    const scholarshipCreates = [];
+
     for (const op of state.outbox) {
+      if (op.command === 'scholarship.create') {
+        scholarshipCreates.push(op);
+        continue;
+      }
       const mapped = UUID_RE.test(op.op_id) ? toServerOp(op, state) : null;
       if (!mapped || (mapped.payload.id && !UUID_RE.test(mapped.payload.id))) {
         done.push(op.op_id);
@@ -505,6 +561,7 @@
         ops.push({ op_id: op.op_id, client_at: op.client_at, ...mapped });
       }
     }
+
     if (ops.length) {
       const data = await apiFetch('/api/v1/sync/push', state.session, {
         method: 'POST',
@@ -516,6 +573,25 @@
         if (r.status === 'rejected') rejected.push(r);
       }
     }
+
+    // Đẩy các học bổng nhà trường được tạo khi mất sóng lên endpoint REST riêng
+    for (const op of scholarshipCreates) {
+      try {
+        await apiFetch('/api/v1/scholarships', state.session, {
+          method: 'POST',
+          body: JSON.stringify(op.payload),
+        });
+        done.push(op.op_id);
+      } catch (err) {
+        if (err?.status && err.status >= 400 && err.status < 500 && err.status !== 401) {
+          done.push(op.op_id);
+          rejected.push({ op_id: op.op_id, error: { message: err.message } });
+        } else {
+          throw err;
+        }
+      }
+    }
+
     return { done, rejected };
   }
 

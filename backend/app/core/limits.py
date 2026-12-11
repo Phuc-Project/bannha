@@ -5,6 +5,8 @@ import json
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MAX_BODY_BYTES = 1_000_000
+UPLOAD_BODY_BYTES = 8_000_000
+UPLOAD_PATHS = frozenset({"/api/v1/contact-book/ocr-grades", "/api/v1/tutor/ask"})
 
 _BODY = json.dumps(
     {
@@ -30,8 +32,10 @@ class BodySizeLimit:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        path = str(scope.get("path", ""))
+        limit = UPLOAD_BODY_BYTES if path in UPLOAD_PATHS else self.max_bytes
         declared = dict(scope.get("headers", [])).get(b"content-length")
-        if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
+        if declared is not None and declared.isdigit() and int(declared) > limit:
             await _reject(send)
             return
 
@@ -42,7 +46,7 @@ class BodySizeLimit:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > limit:
                     raise _TooLargeError
             return message
 

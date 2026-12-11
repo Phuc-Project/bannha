@@ -1,8 +1,7 @@
-"""POST /api/v1/auth/register — public self-registration for students and parents.
+"""POST /api/v1/auth/register — public self-registration for students, parents, teachers, and dorm staff.
 
-Staff accounts (teacher, dorm, medical, kitchen, admin) are never self-registered: they are
-created by the school admin. A new account joins the school given by SCHOOL_CODE (or the only
-school in the database) and can log in immediately with the password it chose.
+A new account joins the school given by SCHOOL_CODE (or the only school in the database)
+and can log in immediately with the password it chose.
 """
 
 import re
@@ -37,7 +36,7 @@ class RegisterIn(BaseModel):
     username: Annotated[str, Field(min_length=4, max_length=12)]
     full_name: Annotated[str, Field(min_length=2, max_length=120)]
     password: Annotated[str, Field(max_length=128)]
-    role: Literal["student", "parent"]
+    role: Literal["student", "parent", "teacher", "dorm_staff"]
     ethnicity: Annotated[str | None, Field(max_length=40)] = None
 
     @field_validator("username", mode="before")
