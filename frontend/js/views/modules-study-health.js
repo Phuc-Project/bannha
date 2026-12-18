@@ -36,7 +36,7 @@
       <div class="page-frame">
         <div class="page-bar">
           <div class="page-bar-title">
-            <h1>Sổ liên lạc Bản – Trường</h1>
+            <h1>Sổ liên lạc Gia đình – Nhà trường</h1>
             <span class="text-muted">Học sinh <strong>${esc(student.fullName)}</strong> · Lớp ${esc(student.className || '—')}</span>
           </div>
           ${

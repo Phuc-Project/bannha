@@ -24,7 +24,7 @@
           tutor: 'chat',
           health: 'report',
           donations: 'offers',
-          scholarships: 'list',
+          career: 'thpt',
           culture: 'feed',
           admin: 'accounts',
         },

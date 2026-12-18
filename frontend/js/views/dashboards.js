@@ -20,8 +20,8 @@
     const quickLinks = [
       { path: '/contact', title: 'Sổ liên lạc', desc: 'Bảng điểm & thông báo', icon: 'contact', tone: 'tone-sky' },
       { path: '/donations', title: 'Ngân hàng đồ cũ', desc: 'Tặng & đăng ký kín đáo', icon: 'donations', tone: 'tone-teal' },
-      { path: '/scholarships', title: 'Học bổng & Nghề', desc: `${state.savedScholarshipIds.length} mục nhắc hạn`, icon: 'scholarships', tone: 'tone-sky' },
-      { path: '/culture', title: 'Kho văn hóa', desc: 'Câu chuyện bản làng', icon: 'culture', tone: 'tone-amber' },
+      { path: '/career', title: 'Hướng nghiệp', desc: 'Chọn THPT hoặc học nghề', icon: 'scholarships', tone: 'tone-sky' },
+      { path: '/culture', title: 'Kho văn hóa', desc: 'Văn hóa dân tộc Cơ Tu', icon: 'culture', tone: 'tone-amber' },
     ];
 
     return `
@@ -316,7 +316,7 @@
 
           <button type="button" class="kpi-tile" data-nav="/dorm">
             <div class="kpi-head">
-              <span class="kpi-label">Đơn xin về bản</span>
+              <span class="kpi-label">Đơn xin về nhà</span>
               <span class="icon-box icon-box-sm tone-amber">${icon('contact', 15)}</span>
             </div>
             <strong class="kpi-value">${pendingLeaves.length}</strong>

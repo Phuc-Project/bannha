@@ -105,8 +105,8 @@
       else if (route === '/tutor') inner = modulesStudyHealth.renderTutorView(state);
       else if (route === '/health') inner = modulesStudyHealth.renderHealthView(state);
       else if (route === '/donations') inner = modulesCommunityAdmin.renderDonationsView(state);
-      else if (route === '/scholarships')
-        inner = modulesCommunityAdmin.renderScholarshipsView(state);
+      else if (route === '/career')
+        inner = modulesCommunityAdmin.renderCareerView(state);
       else if (route === '/culture') inner = modulesCommunityAdmin.renderCultureView(state);
       else if (route === '/admin') inner = modulesCommunityAdmin.renderAdminView(state);
       else {
@@ -270,7 +270,7 @@
       });
       showToast(
         state.online
-          ? 'Đã gửi đơn xin phép về bản tới thầy cô Quản sinh.'
+          ? 'Đã gửi đơn xin phép về nhà tới thầy cô Quản sinh.'
           : 'Đơn đã lưu trên máy, sẽ tự gửi khi có sóng.',
       );
       renderApp();
@@ -374,43 +374,6 @@
         store.enqueueOp('grades.upsert_bulk', { term: 'HK1', entries });
       });
       showToast(`Đã lưu điểm môn ${subject} vào Sổ liên lạc.`);
-      renderApp();
-      return;
-    }
-
-    if (kind === 'create-scholarship') {
-      const title = String(fd.get('title') || '').trim();
-      const amount = String(fd.get('amount') || '').trim();
-      const deadline = String(fd.get('deadline') || '').trim();
-      const sponsor = String(fd.get('sponsor') || '').trim();
-      const criteria = String(fd.get('criteria') || '').trim();
-      if (!title || !criteria) return;
-      const newId = store.helpers.uid('sc-school');
-      const apiPayload = {
-        title,
-        provider: sponsor || 'Nhà trường',
-        amount_text: amount || null,
-        eligibility: criteria,
-        for_ethnic_minority: true,
-        deadline: deadline || null,
-      };
-      store.mutate((s) => {
-        s.scholarships.unshift({
-          id: newId,
-          title,
-          sponsor: sponsor || 'Nhà trường',
-          tag: 'Học bổng nhà trường',
-          amount: amount || 'Theo quy định trường',
-          deadline: deadline || 'Đang mở',
-          criteria,
-        });
-        store.enqueueOp('scholarship.create', apiPayload);
-      });
-      showToast(
-        state.online
-          ? 'Đã đăng học bổng mới của nhà trường.'
-          : 'Đã lưu học bổng trên máy, sẽ tự đăng lên máy chủ khi có sóng.',
-      );
       renderApp();
       return;
     }
@@ -600,8 +563,8 @@
 
     if (kind === 'create-culture-post') {
       const cuId = store.helpers.uid('cu');
-      const ethnicity = String(fd.get('ethnicity') || 'Mông');
-      const category = String(fd.get('category') || 'Lễ hội truyền thống');
+      const ethnicity = String(fd.get('ethnicity') || 'Cơ Tu');
+      const category = String(fd.get('category') || 'festival');
       const title = String(fd.get('title') || '');
       const story = String(fd.get('story') || '');
       store.mutate((s) => {
@@ -1009,26 +972,6 @@
         if (req) req.status = 'fulfilled';
       });
       showToast('Đã xác nhận trao đồ tận tay cho học sinh.');
-      renderApp();
-      return;
-    }
-    if (act === 'toggle-save-scholarship') {
-      const id = btn.getAttribute('data-id');
-      let nowSaved = false;
-      store.mutate((s) => {
-        const i = s.savedScholarshipIds.indexOf(id);
-        if (i >= 0) {
-          s.savedScholarshipIds.splice(i, 1);
-          nowSaved = false;
-        } else {
-          s.savedScholarshipIds.push(id);
-          nowSaved = true;
-        }
-        store.enqueueOp(nowSaved ? 'scholarship.bookmark' : 'scholarship.unbookmark', {
-          scholarship_id: id,
-        });
-      });
-      showToast('Đã cập nhật nhắc hạn nộp hồ sơ học bổng.');
       renderApp();
       return;
     }

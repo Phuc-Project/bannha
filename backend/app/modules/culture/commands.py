@@ -12,7 +12,9 @@ from app.common.users import CurrentUser
 from app.core.errors import AppError
 from app.modules.sync.registry import Result, command
 
-CultureCategory = Literal["costume", "festival", "food", "custom", "language", "craft"]
+CultureCategory = Literal[
+    "architecture", "costume", "arts", "craft", "festival", "food", "custom", "language"
+]
 
 
 class CulturePostCreate(BaseModel):

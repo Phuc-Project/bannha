@@ -1,0 +1,50 @@
+# Triển khai lên Vercel do tích hợp Git của Vercel đảm nhiệm (cả hai project bannha và
+# bannha-backend đều tự deploy khi push lên main), nên workflow này chỉ kiểm tra chất lượng.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (cú pháp + smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node frontend/tests/smoke.mjs
+
+  backend:
+    name: Backend (lint + import)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt ruff pytest pytest-asyncio
+      - name: Ruff (lỗi cú pháp và biến chưa định nghĩa)
+        run: ruff check app --select E9,F
+      - name: Import ứng dụng
+        env:
+          APP_ENV: test
+        run: python -c "import app.main"
+      - name: Pytest (chạy nếu có thư mục tests)
+        run: |
+          if [ -d tests ]; then pytest -m "not db"; else echo "Chưa có thư mục tests, bỏ qua."; fi

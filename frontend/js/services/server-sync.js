@@ -520,8 +520,8 @@
           command: 'culture_post.create',
           payload: {
             id: p.id,
-            ethnicity: String(p.ethnicity || 'Mông').slice(0, 40),
-            category: String(p.category || 'Lễ hội truyền thống').slice(0, 80),
+            ethnicity: String(p.ethnicity || 'Cơ Tu').slice(0, 40),
+            category: String(p.category || 'festival').slice(0, 80),
             title: String(p.title || '').slice(0, 200),
             body: String(p.body || '').slice(0, 4000),
           },

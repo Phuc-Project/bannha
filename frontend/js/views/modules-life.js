@@ -174,7 +174,7 @@
           ${
             role === 'student' || role === 'parent'
               ? `<form class="panel-card" data-form="create-leave">
-                  <h3>Tạo đơn xin phép về bản</h3>
+                  <h3>Tạo đơn xin phép về nhà</h3>
                   <input type="hidden" name="studentId" value="${esc(targetStudentId)}" />
                   <div class="grid-2">
                     <div class="field">
@@ -195,7 +195,7 @@
               : `<div class="panel-card card-highlight">
                   <h3>Tự động báo cắt suất ăn</h3>
                   <p class="text-muted">
-                    Khi Thầy/Cô bấm <strong>Duyệt đơn</strong> xin về bản, hệ thống tự động báo cắt các bữa ăn tương ứng sang Nhà bếp.
+                    Khi Thầy/Cô bấm <strong>Duyệt đơn</strong> xin về nhà, hệ thống tự động báo cắt các bữa ăn tương ứng sang Nhà bếp.
                   </p>
                 </div>`
           }
@@ -299,7 +299,7 @@
         <div class="page-bar">
           <div class="page-bar-title">
             <h1>Ký túc xá số</h1>
-            <span class="text-muted">Điểm danh QR, xin phép về bản và báo sửa chữa phòng</span>
+            <span class="text-muted">Điểm danh QR, xin phép về nhà và báo sửa chữa phòng</span>
           </div>
           <div class="tabs-bar" role="tablist" aria-label="Mục trong Ký túc xá">
             <button type="button" role="tab" class="tab-btn" aria-selected="${tab === 'checkin'}" data-action="switch-tab" data-module="dorm" data-tab="checkin">Điểm danh QR</button>

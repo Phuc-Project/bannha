@@ -1,4 +1,4 @@
-const CACHE_NAME = 'homenest-pure-html-v21';
+const CACHE_NAME = 'homenest-pure-html-v22';
 const SHELL_ASSETS = [
   './',
   './index.html',

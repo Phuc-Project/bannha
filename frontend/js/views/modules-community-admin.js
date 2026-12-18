@@ -1,5 +1,5 @@
 /**
- * Home nest — Ngân hàng đồ cũ, Học bổng & Hướng nghiệp, Kho văn hóa & Quản trị (Khung cố định)
+ * Home nest — Ngân hàng đồ cũ, Hướng nghiệp sau THCS, Kho văn hóa & Quản trị (Khung cố định)
  */
 (function initModulesCommunityAdmin(global) {
   const { esc } = global.BanNha.utils;
@@ -218,110 +218,101 @@
       </div>`;
   }
 
-  function renderScholarshipsView(state) {
-    const tab = state.ui.activeTabs.scholarships || 'list';
-    const role = state.session.activeRole;
-    const canManageScholarships = role === 'teacher' || role === 'admin';
+  function renderCareerView(state) {
+    const tab = state.ui.activeTabs.career || 'thpt';
     const domain = global.BanNha.domain;
     const user = global.BanNha.store.getCurrentUser();
     const studentGrades = user ? state.grades.filter((g) => g.studentId === user.id) : [];
     const academic = domain.analyzeAcademicProfile(studentGrades);
-
-    // Gộp học bổng chính quy cố hữu (Nhà nước STEM NĐ 179, Vallet, Vừ A Dính...) với danh sách riêng của trường
-    const seenIds = new Set();
-    const allScholarships = [...(state.scholarships || []), ...(domain.OFFICIAL_SCHOLARSHIPS || [])].filter(
-      (sc) => {
-        if (!sc?.id || seenIds.has(sc.id)) return false;
-        seenIds.add(sc.id);
-        return true;
-      },
-    );
-    const seenPolicy = new Set();
-    const allPolicies = [...(state.policyArticles || []), ...(domain.OFFICIAL_POLICY_ARTICLES || [])].filter(
-      (pa) => {
-        if (!pa?.id || seenPolicy.has(pa.id)) return false;
-        seenPolicy.add(pa.id);
-        return true;
-      },
-    );
+    const tabBtn = (id, label) =>
+      `<button type="button" role="tab" class="tab-btn" aria-selected="${tab === id}" data-action="switch-tab" data-module="career" data-tab="${id}">${label}</button>`;
 
     return `
       <div class="page-frame">
         <div class="page-bar">
           <div class="page-bar-title">
-            <h1>Học bổng & Hướng nghiệp</h1>
-            <span class="text-muted">Học bổng chính quy Nhà nước – xã hội và định hướng nghề nghiệp theo Holland & Học lực</span>
+            <h1>Hướng nghiệp sau THCS</h1>
+            <span class="text-muted">Chọn trường THPT phù hợp hoặc học nghề nếu em không học tiếp lên THPT</span>
           </div>
           <div class="tabs-bar" role="tablist">
-            <button type="button" role="tab" class="tab-btn" aria-selected="${tab === 'list'}" data-action="switch-tab" data-module="scholarships" data-tab="list">Học bổng chính quy</button>
-            <button type="button" role="tab" class="tab-btn" aria-selected="${tab === 'riasec'}" data-action="switch-tab" data-module="scholarships" data-tab="riasec">Định hướng Holland & Học lực</button>
+            ${tabBtn('thpt', 'Chọn trường THPT')}
+            ${tabBtn('nghe', 'Học nghề')}
+            ${tabBtn('holland', 'Trắc nghiệm sở thích')}
           </div>
         </div>
 
         ${
-          tab === 'list'
+          tab === 'thpt'
             ? `<div class="workspace-grid workspace-main-aside">
                 <div class="panel-card">
                   <div class="row-between" style="flex-shrink:0">
-                    <h3>Danh mục Học bổng chính quy & Nhà nước</h3>
-                    <span class="chip">${allScholarships.length} chương trình</span>
+                    <h3>Lựa chọn trường THPT phù hợp</h3>
+                    <span class="chip">${domain.THPT_OPTIONS.length} hướng đi</span>
                   </div>
                   <div class="panel-body">
-                    ${allScholarships
-                      .map((sc) => {
-                        const saved = state.savedScholarshipIds.includes(sc.id);
-                        return `
-                          <article class="card-sunken stack-sm">
-                            <div class="row-between" style="gap:0.5rem">
-                              <strong>${esc(sc.title)}</strong>
-                              <span class="chip ${sc.tag === 'Học bổng Nhà nước' ? 'chip-success' : 'chip-amber'} tabular">${esc(sc.tag || sc.deadline)}</span>
-                            </div>
-                            <div class="row-between" style="font-size:0.82rem">
-                              <span><strong>Mức hỗ trợ:</strong> ${esc(sc.amount)}</span>
-                              <span class="text-muted">Hạn: ${esc(sc.deadline)}</span>
-                            </div>
-                            ${sc.sponsor ? `<p class="text-muted" style="font-size:0.78rem">Đơn vị cấp: ${esc(sc.sponsor)}</p>` : ''}
-                            <p class="text-muted">${esc(sc.criteria)}</p>
-                            <div>
-                              <button type="button" class="btn ${saved ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="toggle-save-scholarship" data-id="${sc.id}">
-                                ${saved ? 'Đang bật nhắc hạn nộp' : 'Lưu & Nhắc hạn nộp'}
-                              </button>
-                            </div>
-                          </article>`;
-                      })
-                      .join('')}
+                    ${domain.THPT_OPTIONS.map(
+                      (o) => `
+                        <article class="card-sunken stack-sm">
+                          <div class="row-between" style="gap:0.5rem">
+                            <strong>${esc(o.title)}</strong>
+                            <span class="chip chip-amber">${esc(o.tag)}</span>
+                          </div>
+                          <p class="text-muted">${esc(o.desc)}</p>
+                        </article>`,
+                    ).join('')}
                   </div>
                 </div>
-
+                <aside class="panel-card">
+                  <h3>Gợi ý theo học lực của em</h3>
+                  <div class="panel-body">
+                    <div class="card-sunken stack-sm">
+                      ${
+                        academic.hasGrades
+                          ? `<span class="chip chip-success" style="align-self:flex-start">${esc(academic.standing)} · ĐTB ${academic.gpa}</span>
+                             <p class="text-muted" style="font-size:0.8rem">Môn thế mạnh: <strong>${academic.strongSubjects.map((x) => `${esc(x.subject)} (${x.avg})`).join(', ')}</strong></p>`
+                          : '<span class="chip chip-muted" style="align-self:flex-start">Chưa có bảng điểm</span>'
+                      }
+                      <p>${esc(domain.suggestPathByStanding(academic))}</p>
+                    </div>
+                    <div class="stack-sm">
+                      <h4>Các bước chọn trường</h4>
+                      <ol class="stack-sm" style="margin:0;padding-left:1.1rem;font-size:0.84rem;line-height:1.5">
+                        ${domain.THPT_CHECKLIST.map((t) => `<li>${esc(t)}</li>`).join('')}
+                      </ol>
+                    </div>
+                  </div>
+                </aside>
+              </div>`
+            : tab === 'nghe'
+              ? `<div class="workspace-grid workspace-main-aside">
                 <div class="panel-card">
-                  <h3>${canManageScholarships ? 'Tạo học bổng trường & Chính sách' : 'Chính sách STEM, Cử tuyển & Miễn học phí'}</h3>
+                  <div class="row-between" style="flex-shrink:0">
+                    <h3>Một số nhóm nghề em có thể học</h3>
+                    <span class="chip">${domain.VOCATIONAL_OPTIONS.length} nhóm nghề</span>
+                  </div>
                   <div class="panel-body">
-                    ${
-                      canManageScholarships
-                        ? `<form class="card-sunken stack-sm" data-form="create-scholarship">
-                            <strong>Đăng học bổng của nhà trường</strong>
-                            <input name="title" class="input" placeholder="Tên học bổng (VD: Học bổng Khuyến học trường HK1)" required />
-                            <div class="grid-2" style="gap:0.45rem">
-                              <input name="amount" class="input" placeholder="Mức hỗ trợ (VD: 2.000.000đ/suất)" required />
-                              <input name="deadline" type="date" class="input" aria-label="Hạn nộp hồ sơ" required />
-                            </div>
-                            <input name="sponsor" class="input" placeholder="Đơn vị cấp (VD: Quỹ Khuyến học Nhà trường)" required />
-                            <textarea name="criteria" class="textarea" placeholder="Điều kiện xét chọn (học lực, rèn luyện, đối tượng ưu tiên)..." required></textarea>
-                            <button type="submit" class="btn btn-primary btn-sm">Đăng học bổng nhà trường</button>
-                          </form>`
-                        : ''
-                    }
-                    ${allPolicies
-                      .map(
-                        (pa) => `
-                      <article class="card-sunken stack-sm">
-                        <strong>${esc(pa.title)}</strong>
-                        <p class="text-muted">${esc(pa.summary)}</p>
-                      </article>`,
-                      )
-                      .join('')}
+                    ${domain.VOCATIONAL_OPTIONS.map(
+                      (o) => `
+                        <article class="card-sunken stack-sm">
+                          <strong>${esc(o.title)}</strong>
+                          <p class="text-muted">${esc(o.desc)}</p>
+                        </article>`,
+                    ).join('')}
                   </div>
                 </div>
+                <aside class="panel-card">
+                  <h3>Hướng dẫn học nghề sau THCS</h3>
+                  <div class="panel-body">
+                    <div class="card-sunken stack-sm">
+                      <strong>Nếu em không muốn học lên THPT</strong>
+                      <ol class="stack-sm" style="margin:0;padding-left:1.1rem;font-size:0.84rem;line-height:1.5">
+                        ${domain.VOCATIONAL_GUIDE.map((t) => `<li>${esc(t)}</li>`).join('')}
+                      </ol>
+                    </div>
+                    <p class="text-muted" style="font-size:0.8rem">Em có thể làm bài trắc nghiệm sở thích ở tab bên cạnh để biết nhóm nghề hợp với mình.</p>
+                    <div><button type="button" class="btn btn-secondary btn-sm" data-action="switch-tab" data-module="career" data-tab="holland">Làm trắc nghiệm sở thích</button></div>
+                  </div>
+                </aside>
               </div>`
             : (() => {
                 const holland = state.ui.holland || { step: 0, answers: {} };
@@ -412,7 +403,7 @@
                   </section>
 
                   <aside class="panel-card">
-                    <h3>Kết quả định hướng nghề nghiệp</h3>
+                    <h3>Kết quả hướng nghiệp sau THCS</h3>
                     <div class="panel-body">
                       <div class="card-sunken stack-sm">
                         <div class="row-between">
@@ -428,16 +419,7 @@
                             ? `<p class="text-muted" style="font-size:0.8rem">
                                 Môn thế mạnh: <strong>${displayAcademic.strongSubjects.map((x) => `${esc(x.subject)} (${x.avg})`).join(', ')}</strong>
                               </p>
-                              ${
-                                displayAcademic.blocks.length
-                                  ? `<p class="text-muted" style="font-size:0.8rem">Khối xét tuyển nổi trội: <strong>${esc(displayAcademic.blocks[0].label)}</strong> (~${displayAcademic.blocks[0].projectedTotal}/30)</p>`
-                                  : ''
-                              }
-                              ${
-                                displayAcademic.stemPotential
-                                  ? `<span class="chip chip-success" style="align-self:flex-start">Đạt ngưỡng tiềm năng Học bổng Nhà nước STEM (NĐ 179/2026)</span>`
-                                  : ''
-                              }`
+                              <p class="text-muted" style="font-size:0.8rem">${esc(domain.suggestPathByStanding(displayAcademic))}</p>`
                             : `<p class="text-muted" style="font-size:0.8rem">Tải tệp PDF bảng điểm ở Sổ liên lạc (OCR) để hệ thống kết hợp điểm từng môn với kết quả Holland cho sát thực tế hơn.</p>
                               <div><button type="button" class="btn btn-secondary btn-sm" data-nav="/contact">Tải PDF bảng điểm (OCR)</button></div>`
                         }
@@ -457,7 +439,7 @@
                                            <strong>${idx + 1}. ${esc(rec.title)}</strong>
                                            <span class="chip chip-success tabular">${rec.combinedScore}%</span>
                                          </div>
-                                         <p class="text-muted" style="font-size:0.78rem">Khối: ${esc(rec.blocks)} · ${esc(rec.pathway)}</p>
+                                         <p class="text-muted" style="font-size:0.78rem">Môn nên củng cố: ${esc(rec.blocks)} · ${esc(rec.pathway)}</p>
                                        </div>`,
                                        )
                                        .join('')
@@ -467,7 +449,7 @@
                              </div>`
                           : `<div class="card-sunken stack-sm">
                                <strong>Hướng dẫn làm bài</strong>
-                               <p class="text-muted">Chọn mức từ <strong>1</strong> đến <strong>5</strong> qua 6 nhóm Holland bên trái, rồi bấm <strong>Phân tích Holland + Học lực</strong> để xem top 3 ngành phù hợp nhất.</p>
+                               <p class="text-muted">Chọn mức từ <strong>1</strong> đến <strong>5</strong> qua 6 nhóm Holland bên trái, rồi bấm <strong>Phân tích Holland + Học lực</strong> để xem top 3 nhóm nghề phù hợp nhất.</p>
                              </div>`
                       }
                       <div class="stack-sm">
@@ -496,6 +478,21 @@
       </div>`;
   }
 
+  const CULTURE_TOPICS = [
+    { code: 'architecture', label: 'Kiến trúc', desc: 'Gươl – không gian sinh hoạt cộng đồng.' },
+    { code: 'costume', label: 'Trang phục', desc: 'Thổ cẩm truyền thống với hoa văn đặc trưng.' },
+    { code: 'arts', label: 'Nghệ thuật', desc: 'Múa tâng tung da dá, nhạc cụ dân tộc, hát lý và nói lý.' },
+    { code: 'craft', label: 'Nghề thủ công', desc: 'Dệt thổ cẩm, đan lát, điêu khắc gỗ.' },
+    { code: 'festival', label: 'Lễ hội, tín ngưỡng', desc: 'Lễ mừng lúa mới, lễ hội đâm trâu và các nghi lễ truyền thống.' },
+    { code: 'food', label: 'Ẩm thực', desc: 'Cơm lam, bánh sừng trâu, các món nướng ống tre.' },
+    { code: 'custom', label: 'Phong tục tập quán', desc: 'Tục cưới hỏi, sinh hoạt cộng đồng, luật tục và văn hóa ứng xử với thiên nhiên.' },
+  ];
+
+  function cultureCategoryLabel(code) {
+    const hit = CULTURE_TOPICS.find((t) => t.code === code);
+    return hit ? hit.label : code === 'language' ? 'Ngôn ngữ' : String(code || '');
+  }
+
   function renderCultureView(state) {
     const canApprove =
       state.session.activeRole === 'teacher' || state.session.activeRole === 'admin';
@@ -508,8 +505,8 @@
       <div class="page-frame">
         <div class="page-bar">
           <div class="page-bar-title">
-            <h1>Kho văn hóa Bản tôi</h1>
-            <span class="text-muted">Trang phục, ẩm thực và lễ hội truyền thống của các dân tộc</span>
+            <h1>Kho văn hóa dân tộc Cơ Tu</h1>
+            <span class="text-muted">Kiến trúc, trang phục, nghệ thuật, nghề thủ công, lễ hội, ẩm thực và phong tục của người Cơ Tu</span>
           </div>
           <span class="chip">Bài viết được thầy cô duyệt trước khi đăng</span>
         </div>
@@ -521,6 +518,12 @@
               <span class="chip chip-muted">${visiblePosts.length} bài viết</span>
             </div>
             <div class="panel-body">
+              <div class="card-sunken stack-sm">
+                <strong>7 nhóm nội dung văn hóa Cơ Tu</strong>
+                <ol class="stack-sm" style="margin:0;padding-left:1.1rem;font-size:0.84rem;line-height:1.5">
+                  ${CULTURE_TOPICS.map((t) => `<li><strong>${esc(t.label)}:</strong> ${esc(t.desc)}</li>`).join('')}
+                </ol>
+              </div>
               ${
                 visiblePosts.length
                   ? visiblePosts
@@ -529,7 +532,7 @@
                         return `
                           <article class="card-sunken stack-sm">
                             <div class="row-between">
-                              <span class="chip">${esc(p.ethnicity)} · ${esc(p.category)}</span>
+                              <span class="chip">${esc(p.ethnicity)} · ${esc(cultureCategoryLabel(p.category))}</span>
                               <span class="chip ${p.approved ? 'chip-success' : 'chip-amber'}">
                                 ${p.approved ? 'Đã đăng' : 'Chờ duyệt'}
                               </span>
@@ -551,28 +554,26 @@
           </div>
 
           <form class="panel-card" data-form="create-culture-post">
-            <h3>Chia sẻ câu chuyện bản làng</h3>
+            <h3>Chia sẻ văn hóa Cơ Tu</h3>
             <div class="grid-2">
               <div class="field">
                 <label for="cu-eth">Dân tộc</label>
-                <input id="cu-eth" name="ethnicity" class="input" value="Mông" required />
+                <input id="cu-eth" name="ethnicity" class="input" value="Cơ Tu" required />
               </div>
               <div class="field">
                 <label for="cu-cat">Chủ đề</label>
                 <select id="cu-cat" name="category" class="select">
-                  <option value="Trang phục & Hoa văn">Trang phục & Hoa văn</option>
-                  <option value="Ẩm thực bản làng">Ẩm thực bản làng</option>
-                  <option value="Lễ hội truyền thống">Lễ hội truyền thống</option>
+                  ${CULTURE_TOPICS.map((t) => `<option value="${t.code}">${esc(t.label)}</option>`).join('')}
                 </select>
               </div>
             </div>
             <div class="field">
               <label for="cu-title">Tiêu đề bài viết</label>
-              <input id="cu-title" name="title" class="input" placeholder="Ví dụ: Tiếng khèn gọi bạn mùa xuân..." required />
+              <input id="cu-title" name="title" class="input" placeholder="Ví dụ: Điệu múa tâng tung da dá ngày hội làng..." required />
             </div>
             <div class="field" style="flex:1;display:flex;flex-direction:column">
               <label for="cu-story">Câu chuyện của em</label>
-              <textarea id="cu-story" name="story" class="textarea" style="flex:1" placeholder="Kể lại nét đẹp văn hóa của gia đình và bản làng em..." required></textarea>
+              <textarea id="cu-story" name="story" class="textarea" style="flex:1" placeholder="Kể lại nét đẹp văn hóa Cơ Tu của gia đình và làng em..." required></textarea>
             </div>
             <button type="submit" class="btn btn-primary">Gửi bài chờ duyệt</button>
           </form>
@@ -678,7 +679,7 @@
   global.BanNha = global.BanNha || {};
   global.BanNha.modulesCommunityAdmin = {
     renderDonationsView,
-    renderScholarshipsView,
+    renderCareerView,
     renderCultureView,
     renderAdminView,
     HOLLAND_GROUPS,

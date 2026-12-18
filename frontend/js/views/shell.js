@@ -12,12 +12,12 @@
     '/account': 'Hồ sơ cá nhân & Ký túc xá',
     '/dorm': 'Quản lý Ký túc xá',
     '/kitchen': 'Bếp ăn minh bạch',
-    '/contact': 'Sổ liên lạc Bản – Trường',
+    '/contact': 'Sổ liên lạc Gia đình – Nhà trường',
     '/tutor': 'Gia sư buổi tối',
     '/health': 'Y tế & Khẩn cấp SOS',
     '/donations': 'Ngân hàng đồ cũ',
-    '/scholarships': 'Học bổng & Hướng nghiệp',
-    '/culture': 'Kho văn hóa Bản tôi',
+    '/career': 'Hướng nghiệp sau THCS',
+    '/culture': 'Kho văn hóa dân tộc Cơ Tu',
     '/admin': 'Quản trị nhà trường',
   };
 
@@ -51,7 +51,7 @@
         return [
           { path: '/', label: 'Tổng quan', icon: 'home' },
           { path: '/contact', label: 'Sổ liên lạc & Điểm', icon: 'contact' },
-          { path: '/scholarships', label: 'Học bổng trường', icon: 'scholarships' },
+          { path: '/career', label: 'Hướng nghiệp', icon: 'scholarships' },
           { path: '/dorm', label: 'Quản lý KTX', icon: 'dorm' },
           { path: '/tutor', label: 'Gia sư & Bài học', icon: 'tutor' },
           { path: '/culture', label: 'Kho văn hóa', icon: 'culture' },
@@ -67,7 +67,7 @@
         return [
           { path: '/', label: 'Tổng quan', icon: 'home' },
           { path: '/kitchen', label: 'Bếp ăn', icon: 'kitchen' },
-          { path: '/dorm', label: 'Đơn về bản', icon: 'dorm' },
+          { path: '/dorm', label: 'Đơn về nhà', icon: 'dorm' },
         ];
       case 'admin':
         return [
@@ -75,7 +75,7 @@
           { path: '/admin', label: 'Tài khoản & QR', icon: 'admin' },
           { path: '/dorm', label: 'Quản lý KTX', icon: 'dorm' },
           { path: '/kitchen', label: 'Bếp ăn', icon: 'kitchen' },
-          { path: '/scholarships', label: 'Học bổng', icon: 'scholarships' },
+          { path: '/career', label: 'Hướng nghiệp', icon: 'scholarships' },
         ];
       default:
         return [
@@ -105,14 +105,14 @@
           items: [
             { path: '/contact', label: 'Sổ liên lạc', icon: 'contact' },
             { path: '/tutor', label: 'Gia sư buổi tối', icon: 'tutor' },
-            { path: '/scholarships', label: 'Học bổng & Hướng nghiệp', icon: 'scholarships' },
+            { path: '/career', label: 'Hướng nghiệp sau THCS', icon: 'scholarships' },
           ],
         },
         {
           title: 'Cộng đồng nội trú',
           items: [
             { path: '/donations', label: 'Ngân hàng đồ cũ', icon: 'donations' },
-            { path: '/culture', label: 'Kho văn hóa Bản tôi', icon: 'culture' },
+            { path: '/culture', label: 'Kho văn hóa dân tộc Cơ Tu', icon: 'culture' },
           ],
         },
       ];

@@ -24,14 +24,14 @@
     {
       role: 'teacher',
       title: 'Giáo viên chủ nhiệm',
-      desc: 'Cập nhật điểm môn học, gửi thông báo về bản cho phụ huynh và duyệt bài viết Kho văn hóa.',
+      desc: 'Cập nhật điểm môn học, gửi thông báo cho phụ huynh và duyệt bài viết Kho văn hóa.',
       icon: 'contact',
       tone: 'tone-sky',
     },
     {
       role: 'dorm_staff',
       title: 'Quản sinh ký túc xá',
-      desc: 'Điểm danh phòng bằng mã QR khi không có mạng, duyệt đơn xin về bản và theo dõi sửa chữa phòng.',
+      desc: 'Điểm danh phòng bằng mã QR khi không có mạng, duyệt đơn xin về nhà và theo dõi sửa chữa phòng.',
       icon: 'dorm',
       tone: 'tone-teal',
     },
@@ -61,7 +61,7 @@
   const LIFE_MODULES = [
     {
       title: 'Ký túc xá số',
-      desc: 'Điểm danh bằng mã QR, gửi đơn xin phép về bản và báo hỏng đồ đạc trong phòng ở.',
+      desc: 'Điểm danh bằng mã QR, gửi đơn xin phép về nhà và báo hỏng đồ đạc trong phòng ở.',
       icon: 'dorm',
       tone: 'tone-brand',
     },
@@ -87,7 +87,7 @@
 
   const STUDY_MODULES = [
     {
-      title: 'Sổ liên lạc Bản – Trường',
+      title: 'Sổ liên lạc Gia đình – Nhà trường',
       desc: 'Phụ huynh xem điểm danh, điểm học kỳ và thông báo trực tiếp từ giáo viên chủ nhiệm.',
       icon: 'contact',
       tone: 'tone-sky',
@@ -99,14 +99,14 @@
       tone: 'tone-brand',
     },
     {
-      title: 'Học bổng & Hướng nghiệp',
-      desc: 'Tổng hợp học bổng, chính sách cử tuyển, nhắc hạn nộp hồ sơ và khảo sát nhóm ngành nghề.',
+      title: 'Hướng nghiệp sau THCS',
+      desc: 'Hướng dẫn chọn trường THPT phù hợp, định hướng học nghề và trắc nghiệm sở thích nghề nghiệp.',
       icon: 'scholarships',
       tone: 'tone-sky',
     },
     {
-      title: 'Kho văn hóa Bản tôi',
-      desc: 'Không gian để học sinh giới thiệu trang phục, món ăn và lễ hội truyền thống dân tộc mình.',
+      title: 'Kho văn hóa dân tộc Cơ Tu',
+      desc: 'Không gian để học sinh giới thiệu kiến trúc, trang phục, nghệ thuật, nghề thủ công, lễ hội, ẩm thực và phong tục của người Cơ Tu.',
       icon: 'culture',
       tone: 'tone-amber',
     },
@@ -188,7 +188,7 @@
                 <span class="hero-badge">Dành cho trường Phổ thông Dân tộc Nội trú</span>
                 <h1 class="hero-title">Xa bản, vẫn có nhà.</h1>
                 <p class="hero-lead">
-                  Một ứng dụng gọn nhẹ cho mọi việc của đời sống nội trú: điểm danh ký túc xá, bữa ăn hằng ngày, sổ liên lạc về bản và tự học buổi tối. Gọn nhẹ, phù hợp điện thoại cấu hình thấp.
+                  Một ứng dụng gọn nhẹ cho mọi việc của đời sống nội trú: điểm danh ký túc xá, bữa ăn hằng ngày, sổ liên lạc về nhà và tự học buổi tối. Gọn nhẹ, phù hợp điện thoại cấu hình thấp.
                 </p>
                 <div class="hero-cta">
                   <button type="button" class="btn btn-primary btn-lg" data-nav="/dang-ky">

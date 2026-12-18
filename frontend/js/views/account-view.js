@@ -224,7 +224,7 @@
           ${
             isStudent || isParent
               ? `<form class="card-sunken stack-sm" data-form="create-leave">
-                  <h4>Tạo đơn xin phép về bản</h4>
+                  <h4>Tạo đơn xin phép về nhà</h4>
                   <input type="hidden" name="studentId" value="${esc(targetStudentId)}" />
                   <div class="grid-2">
                     <div class="field">
@@ -277,7 +277,7 @@
                       </div>`;
                   })
                   .join('')
-              : '<p class="text-muted">Chưa có đơn xin phép về bản nào.</p>'
+              : '<p class="text-muted">Chưa có đơn xin phép về nhà nào.</p>'
           }
         </div>`;
     } else {
@@ -438,7 +438,7 @@
 
               ${
                 isStudent
-                  ? `<div class="grid-3" style="margin-top:auto;padding-top:0.6rem;border-top:1px solid var(--color-line)">
+                  ? `<div class="grid-2" style="margin-top:auto;padding-top:0.6rem;border-top:1px solid var(--color-line)">
                       <div class="card-sunken">
                         <span class="text-muted">Điểm TB HK1</span>
                         <div class="kpi-value" style="font-size:1.15rem">${avgGpa}</div>
@@ -446,10 +446,6 @@
                       <div class="card-sunken">
                         <span class="text-muted">Đã điểm danh</span>
                         <div class="kpi-value" style="font-size:1.15rem">${myAttendance.length} tối</div>
-                      </div>
-                      <div class="card-sunken">
-                        <span class="text-muted">Học bổng lưu</span>
-                        <div class="kpi-value" style="font-size:1.15rem">${state.savedScholarshipIds.length}</div>
                       </div>
                     </div>`
                   : ''

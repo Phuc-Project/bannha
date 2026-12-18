@@ -2,7 +2,7 @@
  * Home nest — Kho dữ liệu Local-First chuẩn hóa + IndexedDB + Hàng đợi Outbox
  * ============================================================================
  * - Mọi thao tác đọc/ghi đi qua một Store duy nhất (`BanNha.store`), không chồng chéo.
- * - Khi duyệt/hủy đơn xin về bản (`leaveRequests`), Store tự động tính lại `mealCuts`
+ * - Khi duyệt/hủy đơn xin về nhà (`leaveRequests`), Store tự động tính lại `mealCuts`
  *   theo nguồn `source: 'leave'` trong cùng một giao dịch.
  * - Khi Đăng xuất (`logout`), xóa trắng hoàn toàn IndexedDB để bảo vệ thiết bị dùng chung.
  */
